@@ -1,0 +1,11 @@
+# Generated artifacts
+output/*
+!output/.gitkeep
+
+# KiCad
+*-backups/
+*.bak
+*-cache.lib
+*.kicad_prl
+fp-info-cache
+\#auto_saved_files\#
