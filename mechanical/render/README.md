@@ -17,6 +17,18 @@ Arguments after `--`: output folder, `preview` (720x450, 24 samples, about 100 s
 
 Output goes to `output/renders/`, which is gitignored. Rendering is CPU-only (Cycles).
 
+## Open the model in Blender
+
+The PNGs are flat images. To explore the 3D model itself, save it as a `.blend` file (no rendering, takes a few seconds) and open that:
+
+```bash
+~/tools/blender/blender-4.5.17-linux-x64/blender --background \
+  --python mechanical/render/render_macropad.py -- output blend
+~/tools/blender/blender-4.5.17-linux-x64/blender output/macropad_concept.blend
+```
+
+The file is in the assembled pose with lights and a camera, and render settings are 1500x938 at 80 samples (Cycles, CPU). Parts are grouped under a `stack` object (`G_pcb`, `G_plate`, `G_caps`, ...) and the case is a separate object, so hiding groups in the Outliner works. Press F12 to render. The file is gitignored with the rest of `output/`.
+
 ## What comes from datasheets, and what is a guess
 
 Read from datasheets (see `docs/footprints.md`):

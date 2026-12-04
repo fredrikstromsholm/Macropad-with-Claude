@@ -1,6 +1,9 @@
 """Concept renders of the macropad (Blender 4.5, Cycles, CPU).
 
-Run:  blender --background --python render_macropad.py -- <out_dir> [preview|final] [name,name,...]
+Run:  blender --background --python render_macropad.py -- <out_dir> [preview|final|blend] [name,name,...]
+
+Mode "blend" renders nothing: it saves <out_dir>/macropad_concept.blend (assembled pose,
+lights, camera) so the model can be opened and explored in the Blender GUI.
 
 IMPORTANT: this is a concept visualization built from the spec and datasheet
 dimensions, NOT from the KiCad design (which does not exist yet). Parts are
@@ -566,7 +569,7 @@ scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 6
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
-if MODE == "final":
+if MODE in ("final", "blend"):
     scene.render.resolution_x, scene.render.resolution_y = 1500, 938
     scene.cycles.samples = 80
 else:
@@ -675,8 +678,25 @@ JOBS = [
     ("16_assembled_usb_side", ALL, 62, 24, True, False, True, 0.9),
 ]
 
+def save_blend():
+    """Leave the scene in the assembled hero pose and save it as a .blend file."""
+    set_stack(True, False)
+    set_visible(ALL)
+    pts = corners(ALL)
+    ctr, r, d = aim(-32, 30, pts, 0.9)
+    place_lights(ctr, r, -32, 30)
+    FLOOR.hide_render = False
+    FLOOR.location.z = min(p.z for p in pts) - 0.02
+    path = os.path.join(OUT, "macropad_concept.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=path)
+    print("SAVED", path, flush=True)
+
+
 t0 = time.time()
 BASE_RES = (scene.render.resolution_x, scene.render.resolution_y)
+if MODE == "blend":
+    save_blend()
+    JOBS = []
 for job in JOBS:
     name, tags, az, el, asm, exp, floor, margin = job[:8]
     portrait = len(job) > 8 and job[8]
