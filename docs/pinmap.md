@@ -16,7 +16,7 @@
 | COL2   | D7       | GPIO1  |
 | COL3 (encoder button) | D8 | GPIO2 |
 
-Diode direction: start with COL2ROW in QMK. Confirm the diode orientation against the QMK docs before layout, since a flipped diode means dead keys.
+Diode direction: **COL2ROW** (checked against the QMK config docs, https://docs.qmk.fm/config_options, 2026-12-04). Per those docs, the diode's black mark (cathode) faces the rows, and the diode sits between the switch and the row. So for each key: column line -> switch -> diode anode, diode cathode -> row line. Use `"diode_direction": "COL2ROW"` in `keyboard.json`. A flipped diode means dead keys. The encoder push button follows the same rule, with its own diode.
 
 ## Matrix position map
 
