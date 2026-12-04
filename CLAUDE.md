@@ -15,10 +15,11 @@ If the spec files and the actual design disagree, stop and point it out rather t
 ## Repo layout
 
 - `docs/spec.md`, `docs/pinmap.md`: requirements and the row/column/extra -> XIAO pin map. **The pin map is the single source of truth.** Schematic and QMK config must match it.
+- `docs/footprints.md`: footprint dimensions read from the datasheets (encoder, hot-swap socket). Use them to check footprints.
 - `docs/datasheets/`: reference PDFs (XIAO pinout, switch and socket, diode).
 - `hardware/`: KiCad project (`.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) and project-local libraries in `hardware/libs/`.
 - `firmware/`: QMK keyboard definition and keymap.
-- `mechanical/`: plate and case files.
+- `mechanical/`: plate and case files. `mechanical/render/` holds the Blender script for concept renders. **The renders are illustrative only**: they are not built from the KiCad design and contain guessed dimensions (listed in `mechanical/render/README.md`). Never take measurements from them.
 - `scripts/`: helper scripts (ERC, DRC, export).
 - `output/`: generated Gerbers, BOM, position files. Do not hand-edit.
 
