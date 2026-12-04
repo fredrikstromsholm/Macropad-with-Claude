@@ -1,6 +1,6 @@
 # Pin map: XIAO RP2040 (single source of truth)
 
-**Status: D-pin to GPIO mapping VERIFIED** (2026-12-04) against Seeed's official pinout sheet (`datasheets/xiao-rp2040-pinout-sheet.xlsx`, front-view pin diagram). All 11 D-pin to GPIO rows below match. Electrical assumptions (diode direction, LED level shifting) are still open, see `spec.md`.
+**Status: D-pin to GPIO mapping VERIFIED** (2026-12-04) against Seeed's official pinout sheet (`datasheets/xiao-rp2040-pinout-sheet.xlsx`, front-view pin diagram). All 11 D-pin to GPIO rows below match. Diode direction and the LED level shifter are decided, see `spec.md` (Decisions and LED chain).
 
 ## Matrix: 3 rows x 4 columns
 
@@ -32,10 +32,24 @@ Diode direction: **COL2ROW** (checked against the QMK config docs, https://docs.
 |--------|----------|----------------------|-------|
 | ENC_A  | D9  | GPIO4 | Internal pull-up in firmware |
 | ENC_B  | D10 | GPIO3 | Internal pull-up in firmware |
-| LED_DATA | D4 | GPIO6 | To first SK6812; level shifter recommended (VIH = 0.7 x VDD, see `spec.md`). D4 is also the default I2C SDA pin on this module. |
+| LED_DATA | D4 | GPIO6 | To the 74AHCT1G125 input (see LED chain nets below). D4 is also the default I2C SDA pin on this module. |
 | (spare) | D5 | GPIO7 | Unused |
 
 Pin budget: 10 of 11 GPIO used, 1 spare.
+
+## LED chain nets
+
+These are not XIAO pins, but the schematic must use these names. Lowercase, per the `CLAUDE.md` convention.
+
+| Net | From | To |
+|-----|------|----|
+| `led_data`    | XIAO D4 (GPIO6) | 74AHCT1G125 pin 2 (A) |
+| `led_data_5v` | 74AHCT1G125 pin 4 (Y) | series resistor (about 500 ohm, see `spec.md`) |
+| `led_din1`    | series resistor | LED 1 DIN (pin 4) |
+| `led_din2` .. `led_din9` | LED n DOUT (pin 2) | LED n+1 DIN (pin 4) |
+| (no connect)  | LED 9 DOUT | - |
+
+74AHCT1G125 pin 1 (~OE) goes to GND, pin 5 (VCC) to 5V, pin 3 to GND. "LED n" is the n-th LED in the chain. The chain order (which key each LED sits under) is decided during layout, and QMK's RGB matrix config must follow it.
 
 ## Power
 

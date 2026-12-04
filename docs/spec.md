@@ -22,28 +22,40 @@ Personal hobby project, learning how well AI tools handle hardware development.
 | 2026-12-04 | Diodes: SOD-123 1N4148W, hand-soldered, no JLCPCB assembly in v1 | Sockets and LEDs are SMD anyway, so the board is hand-assembled either way. Departs slightly from the through-hole preference in `CLAUDE.md` rule 7; revisit if hand-soldering SOD-123 is a problem. | `datasheets/1n4148w-*.pdf` |
 | 2026-12-04 | Encoder: Alps EC11E15244B2 (30 detents, 15 pulses, 1.5 mm push) | Common 30-detent push-switch version with a firm click. Chosen from the six push-switch variants in the catalog. | `datasheets/alps-ec11e-catalog.pdf`, footprint in `footprints.md` |
 | 2026-12-04 | Kailh socket: use the CPG151101S11-1 spec as the reference | The `-16` datasheet was not found. The `-16` suffix is unverified and assumed to be a packaging code. Re-check the variant when buying. | `datasheets/kailh-cpg151101s11-1-spec.pdf` |
+| 2026-12-04 | LEDs reverse-mounted: SK6812MINI-E on the PCB bottom, body through a cut-out in the board | The MINI-E package is built for this: in the side view the body extends 1.78 - 0.84 = 0.94 below the lead plane, and the recommended PCB layout draws a body-sized outline between the pads. That outline is not labelled as a cut-out and has no dimensions, and the datasheet does not say which face emits. These two points come from common community use of the MINI-E and are **unverified**. Check against a known-good footprint or a part in hand before ordering boards. | `datasheets/sk6812mini-e-rev04-akizuki.pdf` page 4 (rev02 page 4 is identical), `footprints.md` |
+| 2026-12-04 | Level shifter package: SOT-23-5 (TI DBV) | Larger pins than SC-70, easier to hand-solder. | `datasheets/74ahct1g125-ti.pdf` page 1 |
+| 2026-12-04 | LED chain passives, see "LED chain" below | Read from the datasheet application circuits. | `datasheets/sk6812mini-e-rev04-akizuki.pdf` section 16, `datasheets/74ahct1g125-ti.pdf` section 8.3 |
 
 ## Open decisions
 
 - Board outline, mounting holes, and case approach (3D-printed vs laser-cut plate). Ask before deciding (`CLAUDE.md` rule 8). The concept renders in `mechanical/render/` use a 7 degree wedge with a 3 mm wall as a placeholder only.
-- LED placement relative to the switch (top side vs reverse-mounted through the PCB). Not decided; the SK6812MINI-E mechanical drawing in the datasheet has not been read yet.
-- Level shifter package (SOT-23-5 vs SC-70).
 - Diode manufacturer (ratings differ between makers).
-- Footprints: encoder and socket dimensions are listed in `footprints.md`, but no footprint has been built or checked in KiCad yet.
+- LED chain order (row by row or serpentine). This is a layout and firmware choice, so decide it during layout. QMK's RGB matrix config must follow the chosen order.
+- LED reference designators: `D11`..`D19` (KiCad default prefix, after D1..D10 for the matrix diodes) or `LED1`..`LED9`. Decide when drawing the schematic.
+- Footprints: none built yet. `footprints.md` lists what exists in the stock KiCad 9 libraries and what must be made in `hardware/libs/`.
 
-## To do before drawing the LED chain
+## LED chain (checked 2026-12-04)
 
-These are common practice for addressable LEDs, not yet checked against the SK6812 or 74AHCT1G125 datasheets. Verify in the datasheet application circuits first.
+SK6812MINI-E application circuit (rev04 section 16). The figure is reused from the plain SK6812MINI datasheet and uses **that** part's pin numbers (1 DIN, 2 VDD, 3 DOUT, 4 VSS). Ignore its numbers and use the MINI-E pinout from section 5: **1 VDD, 2 DOUT, 3 GND, 4 DIN**.
 
-- A decoupling capacitor at each LED.
-- A bulk capacitor near the first LED.
-- A series resistor on the data line.
-- The 74AHCT1G125 needs at least 4.5 V. USB VBUS can sag below that under load or through a long cable, so check the margin.
+- **Decoupling capacitor at each LED**, VDD to GND. The text says the capacitor "between beads is essential". The value label in the figure is too blurry to read at the source resolution (an embedded 293 x 1307 px image). 100 nF is the usual value, but **the value is unverified from this datasheet**.
+- **Series resistor on the data line**: "about 500 ohms" for short distances between LEDs. The figure puts one between the controller and the first DIN, and one at the far end of the chain. On this board the LEDs are millimetres apart, so one resistor between the shifter output and LED1 DIN is the plan. 470 ohm (E12) or 510 ohm (E24) both fit "about 500"; pick one when drawing the schematic.
+- **Bulk capacitor near the first LED**: not mentioned in the SK6812MINI-E datasheet. It is common practice only (often 10 uF on the 5 V rail). Treat it as a design choice, not a datasheet requirement.
+- **74AHCT1G125 decoupling**: 0.1 uF from VCC to GND, as close to the pin as possible (TI section 8.3). TI says 0.1 uF in parallel with 1 uF is common.
+- **74AHCT1G125 unused input**: ~OE must not float. Tie it to GND (enabled). TI section 5.3 note 1 also requires unused inputs to be held at VCC or GND.
+- **Logic levels**: the shifter output is VOH >= 4.4 V at VCC = 4.5 V and -50 uA (TI section 5.5). That is well above the LED's VIH = 0.7 x VDD = 3.5 V at 5 V.
+
+### VBUS margin for the 74AHCT1G125
+
+- The shifter's recommended VCC is **4.5 to 5.5 V** (TI section 5.3). The SK6812MINI-E IC parameters are also specified at VDD = 4.5 to 5.5 V (rev04 section 10). Its absolute supply range of 3.7 to 5.5 V is in section 8.
+- The XIAO 5V pin is wired straight to USB VBUS (see Power notes), so both parts see whatever VBUS is after the cable.
+- USB 2.0 allows VBUS at the device to fall below 4.5 V on some port types. Low-power bus-powered hub ports may supply about 4.4 V. **That number is from general knowledge of the USB 2.0 spec, not from a datasheet in this repo, so it is unverified.**
+- Conclusion: on a normal host port with a decent cable and capped LED brightness, VBUS stays near 5 V and the shifter is within spec. Below 4.5 V both parts are outside their recommended range, so the shifter is not the only weak point. At low VDD the LED's VIH also drops (0.7 x 4.4 = 3.08 V), and the 3.3 V GPIO would then clear it directly. A bypass footprint (a solder jumper or a 0 ohm resistor from `led_data` to `led_data_5v`) is a cheap fallback. It adds a BOM item, so it is **not decided**; ask first (`CLAUDE.md` rule 8).
 
 ## Power notes
 
 - LEDs run from the XIAO 5 V pin (USB VBUS). Nine LEDs at full white may exceed what USB should supply. Cap brightness in QMK.
-- SK6812MINI-E supply range is 3.7 to 5.5 V; the datasheet lists a 12 mA version, roughly 36 mA per LED at full white (about 324 mA for nine). Unverified estimate, check against the datasheet before sizing power.
+- SK6812MINI-E absolute supply range is 3.7 to 5.5 V (recommended 4.5 to 5.5 V, see LED chain); the datasheet lists a 12 mA version, roughly 36 mA per LED at full white (about 324 mA for nine). Unverified estimate, check against the datasheet before sizing power.
 - VERIFIED (2026-12-04, XIAO RP2040 v1.3 schematic at high zoom, `datasheets/xiao-rp2040-schematic-v1.3.pdf`): the 5V header pin (J4 pin 7) is wired directly to the USB VBUS net. The only diode (D2, NRS0320MW2T1G) sits between VBUS and the 3.3 V regulator input, not in the path to the 5V pin. No fuse or current limiter is shown on this sheet, so the supply limit is whatever the USB host provides. The 3V3 pin is the RS3236-3.3 regulator output; its current limit was not checked and the 3V3 rail is not used.
 
 ## Out of scope for v1
