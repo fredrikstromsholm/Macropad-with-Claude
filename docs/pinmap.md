@@ -1,25 +1,50 @@
-# Pin map
+# Pin map: XIAO RP2040 (single source of truth)
 
-## XIAO RP2040 reference (verify against datasheet in `datasheets/`)
-| XIAO pin | RP2040 GPIO |
-|----------|-------------|
-| D0 | GP26 |
-| D1 | GP27 |
-| D2 | GP28 |
-| D3 | GP29 |
-| D4 | GP6 (SDA) |
-| D5 | GP7 (SCL) |
-| D6 | GP0 (TX) |
-| D7 | GP1 (RX) |
-| D8 | GP2 (SCK) |
-| D9 | GP4 (MISO) |
-| D10 | GP3 (MOSI) |
+**Status: UNVERIFIED.** The D-pin to GPIO mapping below is from memory. Verify every row against Seeed's official XIAO RP2040 pinout before drawing the schematic, then change this status line.
 
-## Assignment
-| Function | XIAO pin | GPIO |
-|----------|----------|------|
-| Row 0 | TBD | |
-| Col 0 | TBD | |
-| Encoder A | TBD | |
-| Encoder B | TBD | |
-| LED data | TBD | |
+## Matrix: 3 rows x 4 columns
+
+3x3 keys plus the encoder push button as a 4th column (only row 0 populated in that column). That costs 7 pins, not 6.
+
+| Signal | XIAO pin | RP2040 GPIO (verify) |
+|--------|----------|----------------------|
+| ROW0   | D0       | GPIO26 |
+| ROW1   | D1       | GPIO27 |
+| ROW2   | D2       | GPIO28 |
+| COL0   | D3       | GPIO29 |
+| COL1   | D6       | GPIO0  |
+| COL2   | D7       | GPIO1  |
+| COL3 (encoder button) | D8 | GPIO2 |
+
+Diode direction: start with COL2ROW in QMK. Confirm the diode orientation against the QMK docs before layout, since a flipped diode means dead keys.
+
+## Matrix position map
+
+| | COL0 | COL1 | COL2 | COL3 |
+|---|---|---|---|---|
+| ROW0 | SW1 | SW2 | SW3 | ENC_SW |
+| ROW1 | SW4 | SW5 | SW6 | (empty) |
+| ROW2 | SW7 | SW8 | SW9 | (empty) |
+
+## Other signals
+
+| Signal | XIAO pin | RP2040 GPIO (verify) | Notes |
+|--------|----------|----------------------|-------|
+| ENC_A  | D9  | GPIO4 | Internal pull-up in firmware |
+| ENC_B  | D10 | GPIO3 | Internal pull-up in firmware |
+| LED_DATA | D4 | GPIO6 | To first SK6812; may need a level shifter. D4 is also the default I2C SDA pin on this module. |
+| (spare) | D5 | GPIO7 | Unused |
+
+Pin budget: 10 of 11 GPIO used, 1 spare.
+
+## Power
+
+| Net | Source |
+|-----|--------|
+| 5V  | XIAO 5V pin (LED power) |
+| 3V3 | XIAO 3V3 pin (not required unless something needs it) |
+| GND | XIAO GND |
+
+## Consistency rule
+
+Schematic net names, KiCad pin assignments and QMK config (`matrix_pins`, encoder pins, LED pin) must all match this table. If you change one, update all three.
