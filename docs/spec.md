@@ -18,7 +18,7 @@ Personal hobby project, learning how well AI tools handle hardware development.
 - Diode package (through-hole vs SMD) and whether to hand-solder or use JLCPCB assembly.
 - Board outline, mounting holes, and case approach (3D-printed vs laser-cut plate).
 - Encoder part number and footprint. Candidates with push switch from the Alps EC11E catalog (`datasheets/alps-ec11e-catalog.pdf`): EC11E09244BS, EC11E15244G1 (0.5 mm push travel), EC11E09244AQ, EC11E15244B2 (1.5 mm), EC11E18244AU, EC11E18244A5. Suggested: EC11E15244B2 (30 detents, 15 pulses, 1.5 mm push). Not decided. Footprint not yet checked.
-- Kailh hot-swap socket variant: the downloaded spec is CPG151101S11-1 (`datasheets/kailh-cpg151101s11-1-spec.pdf`); the `-16` datasheet was not found. Confirm the variant before choosing the footprint.
+- Kailh hot-swap socket: DECIDED (2026-12-04) to use `datasheets/kailh-cpg151101s11-1-spec.pdf` (CPG151101S11-1) as the reference. A separate `-16` datasheet was not found; the `-16` suffix is unverified and assumed to be a packaging/batch code. Footprint dimensions must still be read from the drawing in the spec before the footprint is used. Re-check the variant when buying.
 
 ## Power notes
 
