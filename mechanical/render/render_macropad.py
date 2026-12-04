@@ -61,6 +61,7 @@ M_STEEL = mat("steel", (0.35, 0.36, 0.38), 1.0, 0.4)
 M_BLACK = mat("black_plastic", (0.02, 0.02, 0.022), 0.0, 0.4)
 M_WHITE = mat("white_plastic", (0.9, 0.9, 0.87), 0.0, 0.5)
 M_CAP = mat("keycap", (0.5, 0.48, 0.44), 0.0, 0.55)
+M_CAP_ACCENT = mat("keycap_accent", (0.55, 0.17, 0.08), 0.0, 0.55)
 M_HOUSING = mat("switch_housing", (0.07, 0.07, 0.08), 0.0, 0.3)
 M_STEM = mat("stem", (0.6, 0.03, 0.03), 0.0, 0.35)
 M_CASE = mat("case", (0.07, 0.07, 0.075), 0.85, 0.38)
@@ -134,14 +135,7 @@ def add_frame(bm, w, h, t, cx, cy, z0, z1):
     add_box(bm, t, h - 2 * t, z1 - z0, cx + w / 2 - t / 2, cy, (z0 + z1) / 2)
 
 
-def finish_bm(bm):
-    # Face winding is outward by construction; recalculating normals would flip
-    # overlapping boxes inside out, so do nothing here.
-    pass
-
-
 def make_obj(name, bm, material, parent=None, tags=(), smooth_angle=None, bevel=None):
-    finish_bm(bm)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -198,24 +192,38 @@ EXPLODE = {"sockets": -28, "diodes": -14, "ic": -14, "pcb": 0, "leds": 8, "heade
 def build_pcb():
     bm = bmesh.new()
     add_prism(bm, rrect_pts(PCB_X0, PCB_X1, PCB_Y0, PCB_Y1, 3.0), -PCB_T, 0)
-    pcb = make_obj("pcb", bm, M_PCB, G["pcb"], ["pcb"], smooth_angle=30)
-    # gold pads / ring holes
+    pcb = make_obj("pcb", bm, M_PCB, G["pcb"], ["pcb"])
+    # through-holes: 4 mm centre hole and two 3 mm holes per switch (Kailh socket drawing),
+    # encoder pins and mounting slots, XIAO header pins
+    cut = bmesh.new()
+    for kx, ky in KEYS:
+        add_cyl(cut, 2.0, -3, 1, kx, ky, 32)
+        for px, py in (PIN1, PIN2):
+            add_cyl(cut, 1.5, -3, 1, kx + px, ky + py, 32)
+    ex, ey = ENC
+    for dx in (-2.5, 0, 2.5):
+        add_cyl(cut, 0.5, -3, 1, ex + dx, ey - 7.5, 16)
+    for dx in (-2.5, 2.5):
+        add_cyl(cut, 0.5, -3, 1, ex + dx, ey + 7.0, 16)
+    for dx in (-6.25, 6.25):
+        add_box(cut, 1.5, 2.6, 4, ex + dx, ey, -0.8)
+    xc, yc = XIAO_C
+    for dy in (-7.62, 7.62):
+        for i in range(-3, 4):
+            add_cyl(cut, 0.5, -3, 1, xc + i * 2.54, yc + dy, 16)
+    boolean_cut(pcb, cut)
+    bpy.context.view_layer.objects.active = pcb
+    pcb.select_set(True)
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(30))
     g = bmesh.new()
     s = bmesh.new()
     for kx, ky in KEYS:
-        for px, py in (PIN1, PIN2):
-            add_ring(g, 0.8, 1.45, 0, 0.05, kx + px, ky + py)
-        add_ring(g, 2.0, 2.3, 0, 0.04, kx, ky)
         add_frame(s, 14.0, 14.0, 0.2, kx, ky, 0, 0.03)
-    ex, ey = ENC
     for dx in (-2.5, 0, 2.5):
         add_ring(g, 0.5, 1.2, 0, 0.05, ex + dx, ey - 7.5)
     for dx in (-2.5, 2.5):
         add_ring(g, 0.5, 1.2, 0, 0.05, ex + dx, ey + 7.0)
-    for dx in (-6.25, 6.25):
-        add_box(g, 1.5, 2.6, 0.05, ex + dx, ey, 0.025)
     add_frame(s, 12.4, 14.0, 0.2, ex, ey, 0, 0.03)
-    xc, yc = XIAO_C
     for dy in (-7.62, 7.62):
         for i in range(-3, 4):
             add_ring(g, 0.5, 1.15, 0, 0.05, xc + i * 2.54, yc + dy)
@@ -229,10 +237,14 @@ def build_sockets():
         zt, zb = -PCB_T, -PCB_T - 3.05
         zc = (zt + zb) / 2
         tg = ["sockets"] + (["socket1"] if i == 0 else [])
-        for k, (px, py, ex) in enumerate(((PIN1[0] - 0.2, PIN1[1], 0), (PIN2[0] + 0.2, PIN2[1], 0))):
+        for k, (px, py) in enumerate(((PIN1[0] - 0.2, PIN1[1]), (PIN2[0] + 0.2, PIN2[1]))):
             lobe = bmesh.new()
             add_box(lobe, 8.0, 5.9, 3.05, kx + px, ky + py, zc - 0.01 * k)
-            make_obj("socket%d_%d" % (i, k), lobe, M_WHITE, G["sockets"], tg)
+            make_obj("socket%d_%d" % (i, k), lobe, M_WHITE, G["sockets"], tg, bevel=(0.3, 2), smooth_angle=35)
+        pg = bmesh.new()
+        for px, py in (PIN1, PIN2):
+            add_ring(pg, 0.8, 1.45, zt, -0.15, kx + px, ky + py, 24)
+        make_obj("socket_pegs%d" % i, pg, M_WHITE, G["sockets"], tg)
         m = bmesh.new()
         add_box(m, 2.55, 2.5, 0.3, kx + PIN1[0] - 4.2 - 0.8, ky + PIN1[1], zt - 0.15)
         add_box(m, 2.55, 2.5, 0.3, kx + PIN2[0] + 4.2 + 0.8, ky + PIN2[1], zt - 0.15)
@@ -394,7 +406,7 @@ def build_switches():
         add_box(s, 1.35, 4.0, 3.6, kx, ky, zs + 1.8)
         make_obj("sw_stem%d" % i, s, M_STEM, G["switches"], tags)
         p = bmesh.new()
-        add_cyl(p, 2.0, -3.3, 0, kx, ky, 24)
+        add_cyl(p, 1.95, -3.3, 0, kx, ky, 24)
         for px, py in (PIN1, PIN2):
             add_box(p, 0.9, 0.2, 3.3, kx + px, ky + py, -1.65)
         make_obj("sw_legs%d" % i, p, M_BRASS, G["switches"], tags)
@@ -405,7 +417,11 @@ def build_caps():
         tags = ["caps"] + (["cap1"] if i == 0 else [])
         bm = bmesh.new()
         add_box(bm, 18.0, 18.0, 7.4, kx, ky, 12.5 + 3.7, taper=(0.7, 0.78))
-        make_obj("cap%d" % i, bm, M_CAP, G["caps"], tags, bevel=(0.9, 4), smooth_angle=35)
+        bm.normal_update()
+        top = max(bm.faces, key=lambda f: f.calc_center_median().z)
+        bmesh.ops.inset_region(bm, faces=[top], thickness=2.6, depth=-0.7)
+        make_obj("cap%d" % i, bm, M_CAP_ACCENT if i == 4 else M_CAP, G["caps"], tags,
+                 bevel=(0.8, 4), smooth_angle=35)
 
 
 def build_plate():
@@ -503,13 +519,11 @@ scene.camera = CAM
 FLOOR = bpy.data.objects.new("floor", bpy.data.meshes.new("floor"))
 bmf = bmesh.new()
 add_box(bmf, 6000, 6000, 1, 0, 0, -0.5)
-finish_bm(bmf)
 bmf.to_mesh(FLOOR.data)
 FLOOR.data.materials.append(M_FLOOR)
 scene.collection.objects.link(FLOOR)
 
 LIGHTS = []
-emat = {}
 
 
 def softbox(name, strength):
@@ -550,7 +564,6 @@ scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
 scene.cycles.use_denoising = True
 scene.cycles.max_bounces = 6
-scene.render.threads_mode = "AUTO"
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
 if MODE == "final":
@@ -679,6 +692,7 @@ for job in JOBS:
     ctr, r, d = aim(az, el, pts, margin)
     place_lights(ctr, r, az, el)
     FLOOR.hide_render = not floor
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.55 if floor else 1.6
     FLOOR.location.z = min(p.z for p in pts) - 0.02
     scene.render.filepath = os.path.join(OUT, name + ".png")
     bpy.ops.render.render(write_still=True)
