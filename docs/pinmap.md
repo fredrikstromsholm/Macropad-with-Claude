@@ -1,12 +1,12 @@
 # Pin map: XIAO RP2040 (single source of truth)
 
-**Status: UNVERIFIED.** The D-pin to GPIO mapping below is from memory. Verify every row against Seeed's official XIAO RP2040 pinout before drawing the schematic, then change this status line.
+**Status: D-pin to GPIO mapping VERIFIED** (2026-12-04) against Seeed's official pinout sheet (`datasheets/xiao-rp2040-pinout-sheet.xlsx`, front-view pin diagram). All 11 D-pin to GPIO rows below match. Electrical assumptions (diode direction, LED level shifting) are still open, see `spec.md`.
 
 ## Matrix: 3 rows x 4 columns
 
 3x3 keys plus the encoder push button as a 4th column (only row 0 populated in that column). That costs 7 pins, not 6.
 
-| Signal | XIAO pin | RP2040 GPIO (verify) |
+| Signal | XIAO pin | RP2040 GPIO |
 |--------|----------|----------------------|
 | ROW0   | D0       | GPIO26 |
 | ROW1   | D1       | GPIO27 |
@@ -28,11 +28,11 @@ Diode direction: start with COL2ROW in QMK. Confirm the diode orientation agains
 
 ## Other signals
 
-| Signal | XIAO pin | RP2040 GPIO (verify) | Notes |
+| Signal | XIAO pin | RP2040 GPIO | Notes |
 |--------|----------|----------------------|-------|
 | ENC_A  | D9  | GPIO4 | Internal pull-up in firmware |
 | ENC_B  | D10 | GPIO3 | Internal pull-up in firmware |
-| LED_DATA | D4 | GPIO6 | To first SK6812; may need a level shifter. D4 is also the default I2C SDA pin on this module. |
+| LED_DATA | D4 | GPIO6 | To first SK6812; level shifter recommended (VIH = 0.7 x VDD, see `spec.md`). D4 is also the default I2C SDA pin on this module. |
 | (spare) | D5 | GPIO7 | Unused |
 
 Pin budget: 10 of 11 GPIO used, 1 spare.

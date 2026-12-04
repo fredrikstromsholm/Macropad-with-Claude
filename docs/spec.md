@@ -14,15 +14,17 @@ Personal hobby project, learning how well AI tools handle hardware development.
 
 ## Open decisions
 
-- Level shifter (e.g. 74AHCT1G125) between the 3.3 V XIAO LED pin and the 5 V SK6812 data input, or try without. Decide after checking the SK6812 MINI-E datasheet (logic-high threshold vs 3.3 V).
+- Level shifter (e.g. 74AHCT1G125) between the 3.3 V XIAO LED pin and the 5 V SK6812 data input. **Datasheet finding (2026-12-04):** SK6812MINI-E input-high threshold is VIH = 0.7 x VDD, which is 3.5 V at VDD = 5.0 V (`datasheets/sk6812mini-e-rev04-akizuki.pdf`, section 10). A 3.3 V signal is below that, so driving it directly is out of spec. **Recommendation: use a level shifter.** Awaiting confirmation.
 - Diode package (through-hole vs SMD) and whether to hand-solder or use JLCPCB assembly.
 - Board outline, mounting holes, and case approach (3D-printed vs laser-cut plate).
-- Encoder part number and footprint.
+- Encoder part number and footprint. Candidates with push switch from the Alps EC11E catalog (`datasheets/alps-ec11e-catalog.pdf`): EC11E09244BS, EC11E15244G1 (0.5 mm push travel), EC11E09244AQ, EC11E15244B2 (1.5 mm), EC11E18244AU, EC11E18244A5. Suggested: EC11E15244B2 (30 detents, 15 pulses, 1.5 mm push). Not decided. Footprint not yet checked.
+- Kailh hot-swap socket variant: the downloaded spec is CPG151101S11-1 (`datasheets/kailh-cpg151101s11-1-spec.pdf`); the `-16` datasheet was not found. Confirm the variant before choosing the footprint.
 
 ## Power notes
 
 - LEDs run from the XIAO 5 V pin (USB VBUS). Nine LEDs at full white may exceed what USB should supply. Cap brightness in QMK.
-- Verify the XIAO 5 V pin behavior and any current limits in Seeed's documentation.
+- SK6812MINI-E supply range is 3.7 to 5.5 V; the datasheet lists a 12 mA version, roughly 36 mA per LED at full white (about 324 mA for nine). Unverified estimate, check against the datasheet before sizing power.
+- UNVERIFIED: XIAO 5 V pin behavior and current limits. The v1.3 schematic (`datasheets/xiao-rp2040-schematic-v1.3.pdf`) suggests the 5V pin is USB VBUS, but it was only read at low resolution.
 
 ## Out of scope for v1
 
