@@ -12,3 +12,6 @@ fp-info-cache
 
 # Editor backups
 *~
+
+# Large datasheet, download from https://files.seeedstudio.com/wiki/XIAO-RP2040/res/rp2040_datasheet.pdf
+docs/datasheets/rp2040-datasheet.pdf
