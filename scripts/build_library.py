@@ -128,6 +128,13 @@ def build_xiao():
     for c in children(fp, "attr"):
         c[1] = "through_hole"
     set_prop(fp, "Value", "XIAO_RP2040")
+    # Seeed's reference/value text is 0.635 mm, below the project's 0.8 mm DRC minimum.
+    # Use KiCad's default 1.0 mm with 0.15 mm stroke.
+    for p in children(fp, "property"):
+        if p[1] in ("Reference", "Value"):
+            font = child(child(p, "effects"), "font")
+            child(font, "size")[1:] = [1.0, 1.0]
+            child(font, "thickness")[1] = 0.15
     set_prop(fp, "Datasheet", "docs/datasheets/xiao-rp2040-pinout-sheet.xlsx")
     set_descr(fp, "Seeed XIAO RP2040 on 2x7 header sockets, through-hole pads only. Derived from "
                   "Seeed-Studio/OPL_Kicad_Library XIAO-RP2040-DIP.kicad_mod (CC BY-SA 4.0, share-alike applies): "
