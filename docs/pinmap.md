@@ -8,31 +8,31 @@
 
 | Signal | XIAO pin | RP2040 GPIO |
 |--------|----------|----------------------|
-| ROW0   | D0       | GPIO26 |
-| ROW1   | D1       | GPIO27 |
-| ROW2   | D2       | GPIO28 |
-| COL0   | D3       | GPIO29 |
-| COL1   | D6       | GPIO0  |
-| COL2   | D7       | GPIO1  |
-| COL3 (encoder button) | D8 | GPIO2 |
+| row0   | D0       | GPIO26 |
+| row1   | D1       | GPIO27 |
+| row2   | D2       | GPIO28 |
+| col0   | D3       | GPIO29 |
+| col1   | D6       | GPIO0  |
+| col2   | D7       | GPIO1  |
+| col3 (encoder button) | D8 | GPIO2 |
 
 Diode direction: **COL2ROW** (checked against the QMK config docs, https://docs.qmk.fm/config_options, 2026-12-04). Per those docs, the diode's black mark (cathode) faces the rows, and the diode sits between the switch and the row. So for each key: column line -> switch -> diode anode, diode cathode -> row line. Use `"diode_direction": "COL2ROW"` in `keyboard.json`. A flipped diode means dead keys. The encoder push button follows the same rule, with its own diode.
 
 ## Matrix position map
 
-| | COL0 | COL1 | COL2 | COL3 |
+| | col0 | col1 | col2 | col3 |
 |---|---|---|---|---|
-| ROW0 | SW1 | SW2 | SW3 | ENC_SW |
-| ROW1 | SW4 | SW5 | SW6 | (empty) |
-| ROW2 | SW7 | SW8 | SW9 | (empty) |
+| row0 | SW1 | SW2 | SW3 | enc_sw |
+| row1 | SW4 | SW5 | SW6 | (empty) |
+| row2 | SW7 | SW8 | SW9 | (empty) |
 
 ## Other signals
 
 | Signal | XIAO pin | RP2040 GPIO | Notes |
 |--------|----------|----------------------|-------|
-| ENC_A  | D9  | GPIO4 | Internal pull-up in firmware |
-| ENC_B  | D10 | GPIO3 | Internal pull-up in firmware |
-| LED_DATA | D4 | GPIO6 | To the 74AHCT1G125 input (see LED chain nets below). D4 is also the default I2C SDA pin on this module. |
+| enc_a  | D9  | GPIO4 | Internal pull-up in firmware |
+| enc_b  | D10 | GPIO3 | Internal pull-up in firmware |
+| led_data | D4 | GPIO6 | To the 74AHCT1G125 input (see LED chain nets below). D4 is also the default I2C SDA pin on this module. |
 | (spare) | D5 | GPIO7 | Unused |
 
 Pin budget: 10 of 11 GPIO used, 1 spare.
@@ -49,7 +49,7 @@ These are not XIAO pins, but the schematic must use these names. Lowercase, per 
 | `led_din2` .. `led_din9` | LED n DOUT (pin 2) | LED n+1 DIN (pin 4) |
 | (no connect)  | LED 9 DOUT | - |
 
-74AHCT1G125 pin 1 (~OE) goes to GND, pin 5 (VCC) to 5V, pin 3 to GND. "LED n" is the n-th LED in the chain. The chain order (which key each LED sits under) is decided during layout, and QMK's RGB matrix config must follow it.
+74AHCT1G125 pin 1 (~OE) goes to GND, pin 5 (VCC) to 5V, pin 3 to GND. "LED n" is the n-th LED in the chain, with reference designator `LEDn` (`LED1`..`LED9`). The chain order (which key each LED sits under) is decided during layout, and QMK's RGB matrix config must follow it.
 
 ## Power
 
