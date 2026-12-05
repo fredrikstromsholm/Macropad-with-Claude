@@ -152,7 +152,6 @@ def build_kailh():
                   "relative to the MX contact pins. Derived from marbastlib (ebastler) "
                   "SW_MX_HS_CPG151101S11_1u.kicad_mod, CERN-OHL-P-2.0, geometry checked against the Kailh spec; "
                   "3D model reference removed.")
-    # Tidy the reference text so it does not sit on the pads.
     write_fp(fp)
 
 

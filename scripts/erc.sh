@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run ERC on the schematic and print the report. Exit code: 0 clean, 1 violations, 2 missing file.
+# Run ERC on the schematic and print the report. Exit code: 0 clean, 2 missing file, anything else = kicad-cli found violations.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 SCH=hardware/macropad.kicad_sch
