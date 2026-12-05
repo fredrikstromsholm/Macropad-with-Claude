@@ -8,6 +8,7 @@ Run these in order and report one combined summary. Stop and report if a step ca
 2. `python3 scripts/check_pinmap.py`: pin map, netlist and QMK `keyboard.json`.
 3. `scripts/erc.sh`: schematic.
 4. `scripts/drc.sh`: PCB, with schematic parity.
+5. `python3 scripts/check_layout.py`: placement of the saved PCB (sockets and LEDs on B.Cu, socket holes on the MX contacts, LED position and pad orientation under each key, LED order against `firmware/macropad/keyboard.json`). Every line fails on the imported, unplaced board, so before layout is done report it as "not laid out yet, N of 7 fail as expected" and do not treat it as a problem. After layout, any FAIL is real: explain it. A failing socket-hole line usually means the footprint was flipped top-to-bottom (see `docs/footprints.md`, flip direction), and a failing firmware-order line means `rgb_matrix.layout` has to be reordered.
 
 Output: one line per step (pass/fail, counts), then details only for failures. For DRC, group by type and say which are expected at the current stage:
 - `unconnected_items` is expected until routing is done.

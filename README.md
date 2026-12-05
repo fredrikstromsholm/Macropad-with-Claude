@@ -20,4 +20,4 @@ Design stage. Done: spec, pin map and part decisions (checked against datasheets
 - `mechanical/render/`: script for the concept renders (Blender)
 - `hardware/`: KiCad 9.0.9 project and the project-local library
 - `firmware/`: QMK keyboard definition and default keymap
-- `scripts/`: library, schematic, ERC, DRC, footprint and pin map checks, and the export helper
+- `scripts/`: library, schematic, ERC, DRC, footprint, pin map and post-layout checks, and the export helper
