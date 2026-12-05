@@ -9,3 +9,9 @@ Third-party files kept only to read dimensions from. Our own footprints are buil
 | `SW_MX_HS_CPG151101S11_1u.kicad_mod` | https://github.com/ebastler/marbastlib, `footprints/marbastlib-mx.pretty/` | CERN-OHL-P-2.0 | 2026-12-05 |
 
 If a footprint in `hardware/libs/` is derived from one of these, say so in its description and keep that file's license and attribution (CC BY-SA 4.0 for the Seeed files means share-alike applies to the derived footprint; CERN-OHL-P-2.0 for marbastlib is permissive but needs the notice kept).
+
+## Derived footprints (built in `hardware/libs/`, see `hardware/libs/README.md`)
+
+- `XIAO-RP2040-DIP.kicad_mod` -> `XIAO_RP2040_DIP_THT` (CC BY-SA 4.0, SMD pads and 3D model references removed).
+- `SW_MX_HS_CPG151101S11_1u.kicad_mod` -> `SW_MX_HotSwap_Kailh_CPG151101S11_1u` (CERN-OHL-P-2.0, renamed, 3D model reference removed).
+- `XIAO-RP2040-SMD.kicad_mod` is not used.
