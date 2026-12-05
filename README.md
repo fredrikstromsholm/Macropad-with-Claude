@@ -4,11 +4,11 @@ A 3x3 macropad with a rotary encoder and per-key RGB, built around a Seeed XIAO 
 
 ![Concept render of the macropad](docs/images/concept-render-hero.jpg)
 
-*Concept render, not the real design. It is built from the spec with several guessed dimensions (see `mechanical/render/README.md`), not from the KiCad files, which do not exist yet.*
+*Concept render, not the real design. It is built from the spec with several guessed dimensions (see `mechanical/render/README.md`), not from the KiCad files. It still shows an older layout (encoder top right, wedge case) that no longer matches the recorded decisions.*
 
 ## Status
 
-Early planning. The spec, pin map and part decisions are written down and checked against datasheets. No schematic, PCB or firmware yet.
+Design stage. Done: spec, pin map and part decisions (checked against datasheets), project-local symbols and footprints, the schematic (ERC clean), and a QMK keyboard that compiles (never flashed). The PCB has its 43 footprints imported but is not laid out yet (no outline, placement or routing). Not built or tested on hardware.
 
 ## Where things are
 
@@ -18,4 +18,6 @@ Early planning. The spec, pin map and part decisions are written down and checke
 - `docs/footprints.md`: footprint dimensions read from datasheets
 - `docs/datasheets/`: reference PDFs
 - `mechanical/render/`: script for the concept renders (Blender)
-- `scripts/`: ERC, DRC and export helpers (need the KiCad project to run)
+- `hardware/`: KiCad 9.0.9 project and the project-local library
+- `firmware/`: QMK keyboard definition and default keymap
+- `scripts/`: library, schematic, ERC, DRC, footprint and pin map checks, and the export helper

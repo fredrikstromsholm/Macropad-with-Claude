@@ -2,7 +2,7 @@
 
 `render_macropad.py` builds a simplified 3D model of the macropad in Blender and renders 16 views (bare PCB, populated PCB top and bottom, each individual part, plate, case, exploded view, assembled views).
 
-**These renders are illustrative only.** They are built from the spec and from dimensions read off the datasheets, not from the KiCad design (which does not exist yet). Do not take measurements from them, and do not use them for manufacturing.
+**These renders are illustrative only.** They are built from the spec and from dimensions read off the datasheets, not from the KiCad design. They also still show an older concept (encoder top right, XIAO mid-board, 7 degree wedge case) that differs from the recorded decisions in `docs/spec.md`. Do not take measurements from them, and do not use them for manufacturing.
 
 ## Run
 

@@ -6,7 +6,7 @@ Mode "blend" renders nothing: it saves <out_dir>/macropad_concept.blend (assembl
 lights, camera) so the model can be opened and explored in the Blender GUI.
 
 IMPORTANT: this is a concept visualization built from the spec and datasheet
-dimensions, NOT from the KiCad design (which does not exist yet). Parts are
+dimensions, NOT from the KiCad design, and it predates the layout decisions in docs/spec.md. Parts are
 simplified. Units: 1 Blender unit = 1 mm.
 
 Stack-local frame: top surface of PCB is z=0, key 0 (top-left) is at (0,0),
