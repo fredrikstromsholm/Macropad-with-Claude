@@ -20,7 +20,9 @@ Source: `datasheets/kailh-cpg151101s11-1-spec.pdf`, page 1 (part drawing) and pa
 
 - Two solder pads, each **2.55 x 2.5**.
 - Two round holes, **diameter 3.00**, centers **6.35** apart horizontally and **2.54** vertically. This matches the MX pin positions.
-- Pad position relative to each hole is only given as the 2.55 pad width. The exact offset is not dimensioned, so take it from a known-good community footprint and check against this list.
+- Pad position relative to each hole is only given as the 2.55 pad width in the datasheet. The offset below comes from a community footprint, not from the datasheet (see "Cross-check" next).
+- **Cross-check with marbastlib** (`datasheets/reference/SW_MX_HS_CPG151101S11_1u.kicad_mod`, CERN-OHL-P-2.0, read 2026-12-05): same part number. Pad **2.55 x 2.5**, holes **3.0** (pad 3.3), holes **6.35** apart horizontally and **2.54** vertically. All three agree with this datasheet. The offset the datasheet leaves out: each 2.55 x 2.5 pad is centered **3.55 mm outward** (along x, away from the other hole) from its hole center, on the same y, with a small 1.65 x 2.5 copper bridge between the hole pad and the big pad. Switch center hole 3.9878 and pegs 1.75 (rounded values of the MX 4.0 / 1.7).
+- **Mounting side:** that footprint's pad x positions are mirrored compared with the MX contact pins, which means it is meant to be placed on the **bottom** layer (KiCad mirrors it on flip). So the sockets go on the back of the board, as is normal for hot-swap. Plan the schematic and layout accordingly.
 - Body about 14.5 x 5.9 x 3.05. Locating pegs diameter 2.90 +/- 0.05.
 
 ## SK6812MINI-E (RGB LED, reverse mount)
@@ -31,7 +33,32 @@ Source: `datasheets/sk6812mini-e-rev04-akizuki.pdf`, page 4, sections 4 to 6. Th
 - Body **3.2 x 2.8**, overall length over the leads **5.88**. Each lead sticks out **1.34** past the body and is **0.68** wide.
 - Height **1.78** in total: **0.84** above the lead plane and 0.94 below it. The part below the leads is what goes into the PCB cut-out.
 - Recommended PCB layout (section 6): four pads, each **1.80 long x 0.82 wide**, with a **0.68** gap between the upper and lower pad on each side (pad pitch 0.82 + 0.68 = 1.50). The GND pad and the outline have a chamfered corner.
-- **Unverified**: the thick outline between the pads looks like the board cut-out, but it is not labelled and has no dimensions. If it matches the 3.2 x 2.8 body, the pads would run from x = +/-1.60 to +/-3.40. That is inferred, not dimensioned. Also, the datasheet does not say which face emits light, so the reverse-mount orientation comes from common use. Check both against a known-good community footprint before ordering boards.
+- The thick outline between the pads in section 6 has no dimension. Measured by scale from the drawing it is about **3.2 x 2.8**, the same as the body, with the pads starting at its edge (inner edge x = +/-1.6, outer edge +/-3.4).
+- **Community cross-check** (read 2026-12-05, not downloaded): KiCad's open (not merged as of 2026-12-05) merge request "Add SK6812MINI-E", https://gitlab.com/kicad/libraries/kicad-footprints/-/merge_requests/3331, footprint `LED_SK6812MINI-E_PLCC4_3.2x2.8mm_P1.5mm`. Its author says the Edge.Cuts were compared with Adafruit's NeoKey breakout PCB, and that the LED is mounted facing the bottom. It uses four pads **1.6 x 0.82** at x = +/-2.6, y = +/-0.75 (pad pitch 1.5, pads from x = 1.8 to 3.4) and a board cut-out of **3.6 x 3.2** (x +/-1.8, y +/-1.6) with **0.2** corner radius, i.e. 0.2 mm clearance around the 3.2 x 2.8 body. Pin 1 is at (+2.6, -0.75) in that footprint's frame (mirrored from the datasheet top view, since it looks at the board from the other side).
+- **Differences to resolve when building our footprint:** (a) the datasheet pad is 1.8 long starting at the body edge; the community pad is 1.6 long starting 0.2 further out. (b) The cut-out is a design choice (body + 0.2 clearance), not a datasheet number.
+- **Fab check, unverified (my general knowledge, not from a datasheet):** a board house mills the cut-out with a round bit, so inner corners are rounded to the bit radius, typically larger than 0.2. A 0.4 radius corner would reach about 0.12 mm into the body corner of this 0.2 clearance. Check the fab's minimum cut-out corner radius and consider corner reliefs before ordering.
+- **Still unverified**: the datasheet does not say which face emits light, and the "faces the bottom" statement comes from the merge request author. Confirm with a part in hand.
+
+## Seeed XIAO RP2040 (module on header sockets)
+
+Source: Seeed's official KiCad library, `XIAO-RP2040-DIP.kicad_mod` (copy in `datasheets/reference/`, CC BY-SA 4.0, see the README there). These numbers are read from a footprint file, not from a datasheet drawing, so they are good but a step below a drawing. Read on 2026-12-05.
+
+- Two rows of **7 through-hole pads**, **2.54** pitch, rows **15.24** apart (matches the value the render guessed). Pads 1.524 round, drill 0.889.
+- Pad coordinates (mm, footprint origin at the module center): pins 1 to 7 at x = +7.62, +5.08, ... -7.62 on the y = -7.62 row; pins 8 to 14 at x = -7.62 ... +7.62 on the y = +7.62 row. Pin 1 is therefore at (+7.62, -7.62), next to the USB-C end (+x side).
+- Module outline about **21 x 17.8** (silkscreen x -10.41 to +10.54, y +/-8.89; courtyard 20.98 x 17.8). The USB-C connector sticks out about 1.4 mm past the +x end of the body.
+- Pin numbering in the Seeed footprint (1 to 14) must be checked against the pin names (D0.. D10, 5V, GND, 3V3) in `datasheets/xiao-rp2040-pinout-sheet.xlsx` when building the symbol. This has **not been done yet**.
+
+## Cherry MX switch
+
+Source: `datasheets/cherry-mx-catalog-2018-archive.pdf`, page 1 ("Keymodule MX", Cherry's catalog pages 62 and 63, the Internet Archive snapshot of 2018-07-15 of cherryamericas.com/wp-content/uploads/2014/12/mx_cat.pdf; Cherry's own site no longer serves it). A Farnell datasheet for the MX1A-Gxxx was tried first and had no PCB drawing, so it was dropped. Read on 2026-12-05.
+
+- Hole diameters (drilling pattern, with fixing pins): **center hole 4 +0.1**, **fixing pin holes 1.7 -0.05** (the two plastic pegs), **contact pin holes 1.5 +/-0.05**. A smaller 1.0 +0.1 hole is for the LED/diode variants and is not used here.
+- Hole positions are on a **1.27 mm grid** and I counted them from the drawing at 500 dpi (no printed coordinates). Relative to the center hole: the two pegs at **+/-5.08** along the center line; contact pin A at **(-3.81, +2.54)** and contact pin B at **(+2.54, +5.08)** (positive = toward the top of the drawing). Counting error is under half a grid cell. This agrees with the stock `Button_Switch_Keyboard:SW_Cherry_MX_1.00u_PCB` pad data (the checks below use it).
+- Plate cutout **14 +/-0.05** square, plate thickness **1.5 +/-0.1**. Keymodule body about **15.6** square, key standard lead spacing 19.05.
+
+## MX socket and switch holes, comparison
+
+With the Kailh socket holes (6.35 apart horizontally, 2.54 vertically) the contact pins land at the same positions as the MX contact pins. That is consistent: 2.54 + 3.81 = 6.35 horizontally and 5.08 - 2.54 = 2.54 vertically.
 
 ## Stock KiCad 9.0.9 libraries (checked 2026-12-04)
 
@@ -39,7 +66,7 @@ What `/usr/share/kicad/` already provides, and what has to be made in `hardware/
 
 | Part | Symbol | Footprint |
 |------|--------|-----------|
-| XIAO RP2040 | **missing**, make it from `datasheets/xiao-rp2040-pinout-sheet.xlsx` | **missing**, make it |
+| XIAO RP2040 | **missing**, make it from `datasheets/xiao-rp2040-pinout-sheet.xlsx` | **missing**, make it, dimensions in the Seeed XIAO section above |
 | Kailh MX hot-swap socket | `Switch:SW_Push` or similar (generic) | **missing**, make it (`Button_Switch_Keyboard.pretty` has no hot-swap footprint) |
 | SK6812MINI-E | **do not use `LED:SK6812MINI`**: its pin numbers are 1 DOUT, 2 VSS, 3 DIN, 4 VDD, which differ from the MINI-E (1 VDD, 2 DOUT, 3 GND, 4 DIN). Make a project-local symbol. | **missing**: `LED_SK6812MINI_PLCC4_3.5x3.5mm` is the plain MINI, a different package. Make it. |
 | 74AHCT1G125 | `74xGxx:74AHCT1G125` (pins 1 ~OE, 2 A, 3 GND, 4 Y, 5 VCC, matching TI). Confirm the pins again when placing it. | `Package_TO_SOT_SMD:SOT-23-5` |
@@ -48,5 +75,4 @@ What `/usr/share/kicad/` already provides, and what has to be made in `hardware/
 
 ## Not covered by these datasheets
 
-- The **MX switch** itself (central 4 mm hole, 1.5 mm pin holes, 14 mm plate cutout). Source this when choosing the switch.
 - **SOT-23-5** and **SOD-123** land patterns: use the stock KiCad footprints. TI's DBV land pattern is in `datasheets/74ahct1g125-ti.pdf` if a cross-check is wanted.
