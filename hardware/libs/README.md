@@ -26,6 +26,6 @@ No 3D models are attached: the KiCad 3D model directory is not installed on this
 ## Unverified
 
 - Which face of the SK6812MINI-E emits light, so whether the reverse-mount pad mirroring is right (`docs/spec.md`).
-- The fab's minimum cut-out corner radius and copper-to-edge clearance.
+- The fab's minimum inner corner radius for the cut-out (JLCPCB's capabilities page does not state one; ask them or add corner reliefs). Copper-to-edge is checked: JLCPCB states >= 0.2 mm for routed edges and slots, and the board DRC minimum is 0.3 mm (see `docs/spec.md`).
 - The Kailh `-16` suffix; the socket's 2.90 mm locating pegs vs the 3.9878 center hole (marbastlib uses one center hole and two 1.75 holes, `docs/footprints.md`).
 - Encoder channel order (which of A and B leads) is untested.
