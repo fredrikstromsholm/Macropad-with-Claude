@@ -4,6 +4,9 @@ output/*
 
 # KiCad
 *-backups/
+.history/
+hardware/report.txt
+~*.lck
 *.bak
 *-cache.lib
 *.kicad_prl
